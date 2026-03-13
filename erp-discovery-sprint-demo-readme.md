@@ -132,9 +132,3 @@ To host on Netlify:
 
 1. Drag and drop the repository or HTML file into Netlify.
 2. The site will be deployed instantly.
-
----
-
-## Author
-
-Discovery sprint and specification structure designed to demonstrate how ERP-connected workflow systems can be documented clearly before development begins.
