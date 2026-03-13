@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ERP Discovery Sprint — Spec Pack Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c0f;
+    --surface: #111318;
+    --surface2: #181c23;
+    --border: #1e2430;
+    --border2: #2a3040;
+    --text: #c8d0dc;
+    --text-dim: #5a6478;
+    --text-bright: #e8edf4;
+    --accent: #3d8bff;
+    --accent2: #00c896;
+    --accent3: #ff8c42;
+    --accent4: #b06eff;
+    --red: #ff4d4d;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.6;
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ── Sidebar ── */
+  #sidebar {
+    width: 220px;
+    min-width: 220px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 100;
+    overflow-y: auto;
+  }
+
+  .sidebar-logo {
+    padding: 20px 18px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-logo .label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .sidebar-logo .title {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .sidebar-tag {
+    margin: 12px 18px 4px;
+    background: rgba(61,139,255,0.08);
+    border: 1px solid rgba(61,139,255,0.2);
+    border-radius: 3px;
+    padding: 6px 8px;
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--accent);
+    letter-spacing: 0.06em;
+  }
+
+  nav { padding: 8px 0 24px; flex: 1; }
+  nav a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px;
+    text-decoration: none;
+    color: var(--text-dim);
+    font-size: 12px;
+    font-family: var(--mono);
+    cursor: pointer;
+    transition: color 0.15s, background 0.15s;
+    border-left: 2px solid transparent;
+  }
+  nav a .num {
+    font-size: 9px;
+    color: var(--border2);
+    min-width: 16px;
+  }
+  nav a:hover { color: var(--text); background: var(--surface2); }
+  nav a.active {
+    color: var(--accent);
+    border-left-color: var(--accent);
+    background: rgba(61,139,255,0.06);
+  }
+
+  /* ── Main ── */
+  #main {
+    margin-left: 220px;
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  .section {
+    display: none;
+    padding: 32px 40px 60px;
+    max-width: 1100px;
+    animation: fadeIn 0.2s ease;
+  }
+  .section.active { display: block; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* ── Section header ── */
+  .sec-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sec-num {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    padding-top: 6px;
+    min-width: 24px;
+  }
+  .sec-title {
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-bright);
+    line-height: 1.2;
+  }
+  .sec-sub {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 4px;
+    font-family: var(--mono);
+  }
+
+  /* ── Cards / panels ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 18px 20px;
+  }
+  .card-title {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-dim);
+    margin-bottom: 12px;
+  }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .mt16 { margin-top: 16px; }
+  .mt24 { margin-top: 24px; }
+
+  /* ── Tags ── */
+  .tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 2px;
+    letter-spacing: 0.06em;
+  }
+  .tag-erp    { background: rgba(61,139,255,0.12); color: var(--accent);  border: 1px solid rgba(61,139,255,0.25); }
+  .tag-ext    { background: rgba(0,200,150,0.10);  color: var(--accent2); border: 1px solid rgba(0,200,150,0.25); }
+  .tag-api    { background: rgba(255,140,66,0.12); color: var(--accent3); border: 1px solid rgba(255,140,66,0.25); }
+  .tag-edi    { background: rgba(176,110,255,0.12);color: var(--accent4); border: 1px solid rgba(176,110,255,0.25); }
+  .tag-hi     { background: rgba(255,77,77,0.12);  color: var(--red);     border: 1px solid rgba(255,77,77,0.25); }
+  .tag-med    { background: rgba(255,140,66,0.12); color: var(--accent3); border: 1px solid rgba(255,140,66,0.25); }
+  .tag-lo     { background: rgba(0,200,150,0.10);  color: var(--accent2); border: 1px solid rgba(0,200,150,0.25); }
+
+  /* ── Table ── */
+  .tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  .tbl th {
+    text-align: left;
+    padding: 7px 10px;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .tbl td {
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    vertical-align: top;
+  }
+  .tbl tr:last-child td { border-bottom: none; }
+  .tbl tr:hover td { background: rgba(255,255,255,0.02); }
+  .tbl .mono { font-family: var(--mono); font-size: 11px; }
+  .tbl .dim  { color: var(--text-dim); font-size: 11px; }
+
+  /* ── Check dot ── */
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .dot-y { background: var(--accent2); box-shadow: 0 0 6px rgba(0,200,150,0.4); }
+  .dot-n { background: var(--border2); }
+
+  /* ── Timeline ── */
+  .timeline { display: flex; gap: 0; position: relative; }
+  .tl-item {
+    flex: 1;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    position: relative;
+  }
+  .tl-item:not(:last-child) { border-right: none; }
+  .tl-item.accent-l { border-top: 2px solid var(--accent); }
+  .tl-item.accent-g { border-top: 2px solid var(--accent2); }
+  .tl-item.accent-o { border-top: 2px solid var(--accent3); }
+  .tl-week { font-family: var(--mono); font-size: 9px; color: var(--text-dim); margin-bottom: 4px; letter-spacing: 0.1em; text-transform: uppercase; }
+  .tl-name { font-family: var(--mono); font-size: 12px; color: var(--text-bright); font-weight: 600; margin-bottom: 6px; }
+  .tl-item ul { list-style: none; }
+  .tl-item ul li { font-size: 11px; color: var(--text-dim); padding: 1px 0; }
+  .tl-item ul li::before { content: '—  '; color: var(--border2); }
+
+  /* ── Workbook tabs ── */
+  .wb-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 0; overflow-x: auto; }
+  .wb-tab {
+    padding: 8px 14px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: color 0.15s;
+  }
+  .wb-tab:hover { color: var(--text); }
+  .wb-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .wb-pane { display: none; padding: 0; }
+  .wb-pane.active { display: block; }
+
+  /* ── Wireflow ── */
+  .wf-tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .wf-tab {
+    padding: 6px 12px;
+    font-family: var(--mono);
+    font-size: 10px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    cursor: pointer;
+    color: var(--text-dim);
+    transition: all 0.15s;
+  }
+  .wf-tab:hover { border-color: var(--border2); color: var(--text); }
+  .wf-tab.active { border-color: var(--accent); color: var(--accent); background: rgba(61,139,255,0.06); }
+
+  .wf-flow { display: none; }
+  .wf-flow.active { display: block; }
+
+  .flow-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0;
+    margin-bottom: 0;
+  }
+  .flow-actor {
+    width: 90px;
+    min-width: 90px;
+    padding: 10px 0;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    text-align: right;
+    padding-right: 12px;
+  }
+  .flow-steps { flex: 1; display: flex; flex-direction: column; gap: 0; }
+  .flow-step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-left: 1px dashed var(--border2);
+    padding-left: 16px;
+    position: relative;
+  }
+  .flow-step::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--border2);
+    position: absolute;
+    left: -3px;
+  }
+  .flow-step.action::before { background: var(--accent); }
+  .flow-step.decision::before { background: var(--accent3); }
+  .flow-step.system::before { background: var(--accent2); }
+  .flow-step.end::before { background: var(--accent4); }
+
+  .step-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 3px;
+    font-size: 11.5px;
+  }
+  .step-box.action   { background: rgba(61,139,255,0.08);  border: 1px solid rgba(61,139,255,0.2);  color: var(--accent); }
+  .step-box.decision { background: rgba(255,140,66,0.08);  border: 1px solid rgba(255,140,66,0.2);  color: var(--accent3); }
+  .step-box.system   { background: rgba(0,200,150,0.07);   border: 1px solid rgba(0,200,150,0.2);   color: var(--accent2); }
+  .step-box.end      { background: rgba(176,110,255,0.08); border: 1px solid rgba(176,110,255,0.2); color: var(--accent4); }
+  .step-icon { font-size: 12px; }
+
+  .flow-note { font-size: 10px; color: var(--text-dim); font-style: italic; margin-left: 4px; }
+
+  /* ── Matrix dot indicator ── */
+  .mx-dot { text-align: center; }
+  .mx-y { color: var(--accent2); font-size: 14px; }
+  .mx-n { color: var(--border2); font-size: 12px; }
+
+  /* ── Integration backlog cards ── */
+  .backlog-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .bl-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .bl-card-header { display: flex; align-items: center; justify-content: space-between; }
+  .bl-card-title { font-family: var(--mono); font-size: 12px; color: var(--text-bright); font-weight: 600; }
+  .bl-card-body { font-size: 11.5px; color: var(--text-dim); line-height: 1.5; }
+  .bl-card-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+
+  /* ── Reviewer steps ── */
+  .rv-steps { display: flex; flex-direction: column; gap: 0; }
+  .rv-step {
+    display: flex;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+    align-items: flex-start;
+  }
+  .rv-step:last-child { border-bottom: none; }
+  .rv-num {
+    width: 28px; height: 28px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .rv-content { flex: 1; }
+  .rv-title { font-family: var(--mono); font-size: 12px; color: var(--text-bright); margin-bottom: 4px; }
+  .rv-body { font-size: 11.5px; color: var(--text-dim); line-height: 1.5; }
+  .rv-badge { font-family: var(--mono); font-size: 9px; padding: 1px 6px; border-radius: 2px; margin-left: 6px; }
+  .rv-async { background: rgba(0,200,150,0.1); color: var(--accent2); border: 1px solid rgba(0,200,150,0.2); }
+  .rv-live  { background: rgba(61,139,255,0.1); color: var(--accent);  border: 1px solid rgba(61,139,255,0.2); }
+
+  /* ── Handoff items ── */
+  .ho-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .ho-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 14px 16px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .ho-icon { font-size: 18px; line-height: 1; margin-top: 1px; }
+  .ho-title { font-family: var(--mono); font-size: 11px; color: var(--text-bright); margin-bottom: 3px; }
+  .ho-desc  { font-size: 11px; color: var(--text-dim); line-height: 1.5; }
+
+  /* ── Architecture banner ── */
+  .arch-banner {
+    display: flex;
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 24px;
+  }
+  .arch-layer {
+    flex: 1;
+    padding: 14px 16px;
+    border-right: 1px solid var(--border);
+  }
+  .arch-layer:last-child { border-right: none; }
+  .arch-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .arch-title { font-family: var(--mono); font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+  .arch-desc  { font-size: 11px; color: var(--text-dim); line-height: 1.4; }
+  .arch-erp  { background: rgba(61,139,255,0.04); }
+  .arch-ext  { background: rgba(0,200,150,0.04);  }
+  .arch-int  { background: rgba(255,140,66,0.04); }
+
+  /* ── DoD checklist ── */
+  .dod-list { list-style: none; }
+  .dod-list li {
+    padding: 5px 0;
+    font-size: 11.5px;
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .dod-list li:last-child { border-bottom: none; }
+  .dod-list li span.ck { color: var(--accent2); font-size: 13px; }
+
+  /* ── KV rows ── */
+  .kv { display: flex; gap: 16px; flex-wrap: wrap; }
+  .kv-item { flex: 1; min-width: 160px; }
+  .kv-label { font-family: var(--mono); font-size: 9px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 2px; }
+  .kv-val   { font-family: var(--mono); font-size: 14px; color: var(--text-bright); font-weight: 600; }
+  .kv-val.accent { color: var(--accent2); }
+
+  /* ── Entity block ── */
+  .entity-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .entity-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .entity-header {
+    padding: 8px 12px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-bright);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<aside id="sidebar">
+  <div class="sidebar-logo">
+    <div class="label">Discovery Sprint</div>
+    <div class="title">ERP Spec Pack<br>Demo</div>
+  </div>
+  <div class="sidebar-tag">TrulinX · SQL Server · Hose & Fittings</div>
+  <nav>
+    <a href="#" class="active" onclick="show(0,this)"><span class="num">01</span> Sprint Overview</a>
+    <a href="#" onclick="show(1,this)"><span class="num">02</span> Page Specs</a>
+    <a href="#" onclick="show(2,this)"><span class="num">03</span> Wireflows</a>
+    <a href="#" onclick="show(3,this)"><span class="num">04</span> Data Ownership</a>
+    <a href="#" onclick="show(4,this)"><span class="num">05</span> Data Dictionary</a>
+    <a href="#" onclick="show(5,this)"><span class="num">06</span> Integration Backlog</a>
+    <a href="#" onclick="show(6,this)"><span class="num">07</span> Reviewer Workflow</a>
+    <a href="#" onclick="show(7,this)"><span class="num">08</span> Handoff Package</a>
+  </nav>
+</aside>
+
+<main id="main">
+
+<!-- ══════════════════════════════════════════════════
+  S1 SPRINT OVERVIEW
+══════════════════════════════════════════════════ -->
+<section class="section active" id="s0">
+  <div class="sec-header">
+    <div class="sec-num">01</div>
+    <div>
+      <div class="sec-title">Sprint Overview</div>
+      <div class="sec-sub">Discovery sprint · 2.5 weeks · Fixed price</div>
+    </div>
+  </div>
+
+  <div class="kv" style="margin-bottom:24px;">
+    <div class="kv-item"><div class="kv-label">Duration</div><div class="kv-val">2.5 weeks</div></div>
+    <div class="kv-item"><div class="kv-label">Price</div><div class="kv-val accent">$850 fixed</div></div>
+    <div class="kv-item"><div class="kv-label">Structure</div><div class="kv-val" style="font-size:12px">3 milestones</div></div>
+    <div class="kv-item"><div class="kv-label">Cadence</div><div class="kv-val" style="font-size:12px">Daily async updates</div></div>
+  </div>
+
+  <div class="timeline">
+    <div class="tl-item accent-l">
+      <div class="tl-week">Week 1 · M1 · $250</div>
+      <div class="tl-name">Discovery</div>
+      <ul>
+        <li>Legacy workflow inventory</li>
+        <li>Stakeholder interviews</li>
+        <li>ERP boundary assumptions</li>
+        <li>Architecture draft</li>
+      </ul>
+    </div>
+    <div class="tl-item accent-g">
+      <div class="tl-week">Week 1–2 · M2 · $350</div>
+      <div class="tl-name">Spec Build</div>
+      <ul>
+        <li>Google Sheets page specs</li>
+        <li>Data dictionary</li>
+        <li>Key + entity mapping</li>
+        <li>SQL/BI async review</li>
+      </ul>
+    </div>
+    <div class="tl-item accent-o">
+      <div class="tl-week">Week 2–2.5 · M3 · $250</div>
+      <div class="tl-name">Finalize</div>
+      <ul>
+        <li>Wireflows complete</li>
+        <li>Integration backlog</li>
+        <li>Handoff walkthrough</li>
+        <li>Signoff review</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="grid2 mt24">
+    <div class="card">
+      <div class="card-title">Sprint Goal</div>
+      <div style="font-size:12px;line-height:1.7;color:var(--text);">
+        Deliver a build-ready spec pack that developers, designers, and reviewers can work from with minimal back-and-forth. ERP boundaries defined. Fields documented. Integration paths prioritized.
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+        <span class="tag tag-erp">ERP Boundaries</span>
+        <span class="tag tag-ext">Extension DB</span>
+        <span class="tag tag-api">API / EDI Integrations</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Definition of Done</div>
+      <ul class="dod-list">
+        <li><span class="ck">✓</span> Page spec workbook — all modules</li>
+        <li><span class="ck">✓</span> Wireflows — 3 core business paths</li>
+        <li><span class="ck">✓</span> Data dictionary + entity key mapping</li>
+        <li><span class="ck">✓</span> Data ownership matrix (ERP / ext / API)</li>
+        <li><span class="ck">✓</span> Integration backlog — prioritized + sourced</li>
+        <li><span class="ck">✓</span> SQL/BI reviewer signoff</li>
+        <li><span class="ck">✓</span> Recorded handoff walkthrough</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="arch-banner">
+    <div class="arch-layer arch-erp">
+      <div class="arch-label" style="color:var(--accent)">System of Record</div>
+      <div class="arch-title" style="color:var(--accent)">TrulinX ERP</div>
+      <div class="arch-desc">Item master, customer, branch, pricing programs. Maintained by users in ERP. Single source of truth for stable data.</div>
+    </div>
+    <div class="arch-layer arch-ext">
+      <div class="arch-label" style="color:var(--accent2)">Operational Layer</div>
+      <div class="arch-title" style="color:var(--accent2)">Extension DB</div>
+      <div class="arch-desc">Fields TrulinX does not model cleanly — quality levels, return policies, prepaid freight thresholds, workflow state.</div>
+    </div>
+    <div class="arch-layer arch-int">
+      <div class="arch-label" style="color:var(--accent3)">Integration Layer</div>
+      <div class="arch-title" style="color:var(--accent3)">API / EDI</div>
+      <div class="arch-desc">Vendor stock, availability, ETA. Cached, normalized, timestamped. Not written to ERP.</div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════
+  S2 PAGE SPECS
+══════════════════════════════════════════════════ -->
+<section class="section" id="s1">
+  <div class="sec-header">
+    <div class="sec-num">02</div>
+    <div>
+      <div class="sec-title">Google Sheets Page Specs</div>
+      <div class="sec-sub">One tab per module · Field-level source mapping · Developer-ready</div>
+    </div>
+  </div>
+
+  <div class="card" style="padding:0; overflow:hidden;">
+    <div class="wb-tabs" style="padding:0 16px; background:var(--surface2);">
+      <div class="wb-tab active" onclick="wbTab('dashboard',this)">Dashboard</div>
+      <div class="wb-tab" onclick="wbTab('item',this)">Item Detail</div>
+      <div class="wb-tab" onclick="wbTab('vendor',this)">Vendor Stock</div>
+      <div class="wb-tab" onclick="wbTab('returns',this)">Returns / RMA</div>
+      <div class="wb-tab" onclick="wbTab('pricing',this)">Pricing / Freight</div>
+      <div class="wb-tab" onclick="wbTab('admin',this)">Admin / Settings</div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="wb-pane active" id="wb-dashboard" style="padding:16px;">
+      <table class="tbl">
+        <thead><tr>
+          <th>Field</th><th>Purpose</th><th>Format</th><th>Validation</th>
+          <th>Source</th><th>Filter/Sort</th><th>Permission</th><th>Error State</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td class="mono">open_order_count</td>
+            <td>KPI tile</td>
+            <td>Integer</td>
+            <td>≥0</td>
+            <td><span class="tag tag-erp">ERP</span></td>
+            <td>Branch, date</td>
+            <td>Sales, Admin</td>
+            <td class="dim">Show stale badge if >15m</td>
+          </tr>
+          <tr>
+            <td class="mono">backorder_lines</td>
+            <td>Alert KPI</td>
+            <td>Integer</td>
+            <td>≥0</td>
+            <td><span class="tag tag-erp">ERP</span></td>
+            <td>Vendor, item</td>
+            <td>Sales, Admin</td>
+            <td class="dim">Highlight if >0</td>
+          </tr>
+          <tr>
+            <td class="mono">vendor_stock_alerts</td>
+            <td>Integration health</td>
+            <td>Badge count</td>
+            <td>—</td>
+            <td><span class="tag tag-api">API/EDI</span></td>
+            <td>Vendor</td>
+            <td>Admin</td>
+            <td class="dim">Show last sync timestamp</td>
+          </tr>
+          <tr>
+            <td class="mono">pending_rma_count</td>
+            <td>Returns KPI</td>
+            <td>Integer</td>
+            <td>≥0</td>
+            <td><span class="tag tag-ext">Ext DB</span></td>
+            <td>Branch, age</td>
+            <td>Warehouse, Admin</td>
+            <td class="dim">Fallback: N/A label</td>
+          </tr>
+          <tr>
+            <td class="mono">freight_threshold_status</td>
+            <td>Prepaid freight flag</td>
+            <td>✓ / ✗</td>
+            <td>Rule-based</td>
+            <td><span class="tag tag-ext">Ext DB</span></td>
+            <td>Customer</td>
+            <td>Sales</td>
+            <td class="dim">Show rule source on hover</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ITEM DETAIL -->
+    <div class="wb-pane" id="wb-item" style="padding:16px;">
+      <table class="tbl">
+        <thead><tr>
+          <th>Field</th><th>Purpose</th><th>Format</th><th>Validation</th>
+          <th>Source</th><th>Filter/Sort</th><th>Permission</th><th>Error State</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td class="mono">item_id</td>
+            <td>Primary key</td>
+            <td>String</td>
+            <td>Required, unique</td>
+            <td><span class="tag tag-erp">ERP</span></td>
+            <td>—</td>
+            <td>All</td>
+            <td class="dim">Not found → 404 page</td>
+          </tr>
+          <tr>
+            <td class="mono">item_description</td>
+            <td>Display label</td>
+            <td>String, max 120</td>
+            <td>Non-empty</td>
+            <td><span class="tag tag-erp">ERP</span></td>
+            <td>Search, sort AZ</td>
+            <td>All</td>
+            <td class="dim">"No description" fallback</td>
+          </tr>
+          <tr>
+            <td class="mono">quality_level</td>
+            <td>Sourcing tier</td>
+            <td>Enum: STD / PREM / ALT</td>
+            <td>Required on new items</td>
+            <td><span class="tag tag-ext">Ext DB</span></td>
+            <td>Filter</td>
+            <td>Buyer, Admin</td>
+            <td class="dim">Default STD if null</td>
+          </tr>
+          <tr>
+            <td class="mono">vendor_stock_qty</td>
+            <td>Available-to-promise</td>
+            <td>Integer</td>
+            <td>≥0</td>
+            <td><span class="tag tag-api">API/EDI</span></td>
+            <td>Sort desc</td>
+            <td>Sales, Buyer</td>
+            <td class="dim">Show timestamp, gray if >1hr old</td>
+          </tr>
+          <tr>
+            <td class="mono">vendor_eta</td>
+            <td>Lead time</td>
+            <td>Date or "Unknown"</td>
+            <td>—</td>
+            <td><span class="tag tag-api">API/EDI</span></td>
+            <td>—</td>
+            <td>Sales</td>
+            <td class="dim">"ETA unavailable" if null</td>
+          </tr>
+          <tr>
+            <td class="mono">last_cost</td>
+            <td>Sourcing reference</td>
+            <td>Currency</td>
+            <td>≥0</td>
+            <td><span class="tag tag-erp">ERP</span></td>
+            <td>Sort desc</td>
+            <td>Buyer, Admin</td>
+            <td class="dim">—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- VENDOR STOCK -->
+    <div class="wb-pane" id="wb-vendor" style="padding:16px;">
+      <table class="tbl">
+        <thead><tr>
+          <th>Field</th><th>Purpose</th><th>Format</th><th>Validation</th>
+          <th>Source</th><th>Filter/Sort</th><th>Permission</th><th>Error State</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td class="mono">vendor_id</td>
+            <td>PK</td>
+            <td>String</td>
+            <td>Required</td>
+            <td><span class="tag tag-erp">ERP</span></td>
+            <td>Filter</td>
+            <td>Buyer, Admin</td>
+            <td class="dim">Must match ERP vendor master</td>
+          </tr>
+          <tr>
+            <td class="mono">on_hand_qty</td>
+            <td>Raw stock at vendor</td>
+            <td>Integer</td>
+            <td>≥0</td>
+            <td><span class="tag tag-api">API/EDI</span></td>
+            <td>Sort desc</td>
+            <td>Buyer</td>
+            <td class="dim">Stale badge if >60m</td>
+          </tr>
+          <tr>
+            <td class="mono">atp_qty</td>
+            <td>Available-to-promise</td>
+            <td>Integer</td>
+            <td>≥0</td>
+            <td><span class="tag tag-api">API/EDI</span></td>
+            <td>Sort desc</td>
+            <td>Sales, Buyer</td>
+            <td class="dim">"N/A" if feed unavailable</td>
+          </tr>
+          <tr>
+            <td class="mono">integration_method</td>
+            <td>Source path label</td>
+            <td>Enum: REST / X12-846</td>
+            <td>Required</td>
+            <td><span class="tag tag-ext">Ext DB</span></td>
+            <td>Filter</td>
+            <td>Admin</td>
+            <td class="dim">—</td>
+          </tr>
+          <tr>
+            <td class="mono">last_synced_at</td>
+            <td>Data freshness</td>
+            <td>Timestamp</td>
+            <td>Required</td>
+            <td><span class="tag tag-ext">Ext DB</span></td>
+            <td>Sort desc</td>
+            <td>Admin</td>
+            <td class="dim">Highlight if >1hr</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- RETURNS -->
+    <div class="wb-pane" id="wb-returns" style="padding:16px;">
+      <table class="tbl">
+        <thead><tr>
+          <th>Field</th><th>Purpose</th><th>Format</th><th>Validation</th>
+          <th>Source</th><th>Filter/Sort</th><th>Permission</th><th>Error State</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td class="mono">rma_id</td>
+            <td>PK</td>
+            <td>UUID</td>
+            <td>Auto-generated</td>
+            <td><span class="tag tag-ext">Ext DB</span></td>
+            <td>—</td>
+            <td>All</td>
+            <td class="dim">—</td>
+          </tr>
+          <tr>
+            <td class="mono">return_policy_code</td>
+            <td>Applies vendor rules</td>
+            <td>Enum</td>
+            <td>Required</td>
+            <td><span class="tag tag-ext">Ext DB</span></td>
+            <td>Filter</td>
+            <td>Buyer, Admin</td>
+            <td class="dim">Block submit if null</td>
+          </tr>
+          <tr>
+            <td class="mono">original_order_id</td>
+            <td>ERP order reference</td>
+            <td>String</td>
+            <td>Must exist in ERP</td>
+            <td><span class="tag tag-erp">ERP</span></td>
+            <td>—</td>
+            <td>All</td>
+            <td class="dim">"Order not found" inline error</td>
+          </tr>
+          <tr>
+            <td class="mono">rma_status</td>
+            <td>Workflow state</td>
+            <td>Enum: DRAFT / PENDING / APPROVED / REJECTED</td>
+            <td>State machine</td>
+            <td><span class="tag tag-ext">Ext DB</span></td>
+            <td>Filter, sort</td>
+            <td>All</td>
+            <td class="dim">Invalid transitions blocked</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PRICING -->
+    <div class="wb-pane" id="wb-pricing" style="padding:16px;">
+      <table class="tbl">
+        <thead><tr>
+          <th>Field</th><th>Purpose</th><th>Format</th><th>Validation</th>
+          <th>Source</th><th>Filter/Sort</th><th>Permission</th><th>Error State</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td class="mono">price_program_id</td>
+            <td>Customer price tier</td>
+            <td>String</td>
+            <td>Must exist in ERP</td>
+            <td><span class="tag tag-erp">ERP</span></td>
+            <td>Filter</td>
+            <td>Admin</td>
+            <td class="dim">Default to base if null</td>
+          </tr>
+          <tr>
+            <td class="mono">prepaid_freight_min</td>
+            <td>Freight threshold</td>
+            <td>Currency</td>
+            <td>≥0</td>
+            <td><span class="tag tag-ext">Ext DB</span></td>
+            <td>—</td>
+            <td>Admin</td>
+            <td class="dim">Show last-modified date</td>
+          </tr>
+          <tr>
+            <td class="mono">freight_rule_source</td>
+            <td>Audit trail</td>
+            <td>Enum: MANUAL / IMPORTED</td>
+            <td>Required</td>
+            <td><span class="tag tag-ext">Ext DB</span></td>
+            <td>—</td>
+            <td>Admin</td>
+            <td class="dim">—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ADMIN -->
+    <div class="wb-pane" id="wb-admin" style="padding:16px;">
+      <table class="tbl">
+        <thead><tr>
+          <th>Field</th><th>Purpose</th><th>Format</th><th>Validation</th>
+          <th>Source</th><th>Filter/Sort</th><th>Permission</th><th>Error State</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td class="mono">integration_enabled</td>
+            <td>Toggle vendor feed</td>
+            <td>Boolean</td>
+            <td>—</td>
+            <td><span class="tag tag-ext">Ext DB</span></td>
+            <td>—</td>
+            <td>Admin only</td>
+            <td class="dim">Disable shows warning modal</td>
+          </tr>
+          <tr>
+            <td class="mono">sync_interval_min</td>
+            <td>Cache refresh cadence</td>
+            <td>Integer (minutes)</td>
+            <td>5–1440</td>
+            <td><span class="tag tag-ext">Ext DB</span></td>
+            <td>—</td>
+            <td>Admin only</td>
+            <td class="dim">Out of range: inline error</td>
+          </tr>
+          <tr>
+            <td class="mono">branch_id</td>
+            <td>Location scope</td>
+            <td>String</td>
+            <td>Required</td>
+            <td><span class="tag tag-erp">ERP</span></td>
+            <td>Multi-select</td>
+            <td>Admin</td>
+            <td class="dim">—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════
+  S3 WIREFLOWS
+══════════════════════════════════════════════════ -->
+<section class="section" id="s2">
+  <div class="sec-header">
+    <div class="sec-num">03</div>
+    <div>
+      <div class="sec-title">Wireflows</div>
+      <div class="sec-sub">3 core business paths · User actions · Decisions · System responses</div>
+    </div>
+  </div>
+
+  <div class="wf-tabs">
+    <div class="wf-tab active" onclick="wfTab('item',this)">Item Review & Sourcing</div>
+    <div class="wf-tab" onclick="wfTab('stock',this)">Vendor Stock Inquiry</div>
+    <div class="wf-tab" onclick="wfTab('returns',this)">Returns / Freight Resolution</div>
+  </div>
+
+  <!-- ITEM REVIEW -->
+  <div class="wf-flow active" id="wf-item">
+    <div class="card" style="padding:20px;">
+      <div style="display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap;">
+        <span class="tag tag-erp">● Action</span>
+        <span class="tag tag-api" style="background:rgba(255,140,66,0.08);color:var(--accent3);">◆ Decision</span>
+        <span class="tag tag-ext" style="background:rgba(0,200,150,0.07);color:var(--accent2);">⬡ System</span>
+        <span class="tag tag-edi" style="background:rgba(176,110,255,0.08);color:var(--accent4);">◉ End</span>
+      </div>
+      <div class="flow-row">
+        <div class="flow-steps">
+          <div class="flow-step action"><div class="step-box action"><span class="step-icon">●</span> User searches item by ID or description</div></div>
+          <div class="flow-step system"><div class="step-box system"><span class="step-icon">⬡</span> System fetches item master from ERP (TrulinX)</div><span class="flow-note">Source: ERP · read-only</span></div>
+          <div class="flow-step system"><div class="step-box system"><span class="step-icon">⬡</span> System fetches quality_level from Extension DB</div></div>
+          <div class="flow-step system"><div class="step-box system"><span class="step-icon">⬡</span> System requests vendor stock snapshot (API or EDI)</div><span class="flow-note">Cached — checks timestamp</span></div>
+          <div class="flow-step decision"><div class="step-box decision"><span class="step-icon">◆</span> Is vendor stock data fresh? (&lt;1 hr)</div></div>
+          <div class="flow-step action" style="margin-left:24px;"><div class="step-box action"><span class="step-icon">●</span> Yes → Display ATP qty + ETA to user</div></div>
+          <div class="flow-step system" style="margin-left:24px;"><div class="step-box system"><span class="step-icon">⬡</span> No → Show stale badge · trigger background refresh</div></div>
+          <div class="flow-step decision"><div class="step-box decision"><span class="step-icon">◆</span> Does user want to source this item?</div></div>
+          <div class="flow-step action" style="margin-left:24px;"><div class="step-box action"><span class="step-icon">●</span> Yes → User initiates PO or links to ERP order</div></div>
+          <div class="flow-step end" style="margin-left:24px;"><div class="step-box end"><span class="step-icon">◉</span> No → User exits. Item view logged.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VENDOR STOCK INQUIRY -->
+  <div class="wf-flow" id="wf-stock">
+    <div class="card" style="padding:20px;">
+      <div style="display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap;">
+        <span class="tag tag-erp">● Action</span>
+        <span class="tag tag-api" style="background:rgba(255,140,66,0.08);color:var(--accent3);">◆ Decision</span>
+        <span class="tag tag-ext" style="background:rgba(0,200,150,0.07);color:var(--accent2);">⬡ System</span>
+        <span class="tag tag-edi" style="background:rgba(176,110,255,0.08);color:var(--accent4);">◉ End</span>
+      </div>
+      <div class="flow-row">
+        <div class="flow-steps">
+          <div class="flow-step action"><div class="step-box action"><span class="step-icon">●</span> User opens Vendor Stock view, selects vendor</div></div>
+          <div class="flow-step system"><div class="step-box system"><span class="step-icon">⬡</span> System checks integration_method for vendor (REST or X12 846)</div><span class="flow-note">Ext DB lookup</span></div>
+          <div class="flow-step decision"><div class="step-box decision"><span class="step-icon">◆</span> Integration method?</div></div>
+          <div class="flow-step action" style="margin-left:24px;"><div class="step-box action"><span class="step-icon">●</span> REST → Call vendor API · map to internal schema</div></div>
+          <div class="flow-step action" style="margin-left:24px;"><div class="step-box action"><span class="step-icon">●</span> X12 846 → Parse EDI · normalize on_hand + atp_qty</div><span class="flow-note">Segment: BEG / LIN / QTY</span></div>
+          <div class="flow-step system"><div class="step-box system"><span class="step-icon">⬡</span> System writes snapshot to cache · stamps last_synced_at</div></div>
+          <div class="flow-step decision"><div class="step-box decision"><span class="step-icon">◆</span> Response successful?</div></div>
+          <div class="flow-step action" style="margin-left:24px;"><div class="step-box action"><span class="step-icon">●</span> Yes → Render stock table with freshness badge</div></div>
+          <div class="flow-step system" style="margin-left:24px;"><div class="step-box system"><span class="step-icon">⬡</span> No → Show last known values + error state + retry option</div></div>
+          <div class="flow-step end"><div class="step-box end"><span class="step-icon">◉</span> User reviews stock · exits or initiates sourcing</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RETURNS -->
+  <div class="wf-flow" id="wf-returns">
+    <div class="card" style="padding:20px;">
+      <div style="display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap;">
+        <span class="tag tag-erp">● Action</span>
+        <span class="tag tag-api" style="background:rgba(255,140,66,0.08);color:var(--accent3);">◆ Decision</span>
+        <span class="tag tag-ext" style="background:rgba(0,200,150,0.07);color:var(--accent2);">⬡ System</span>
+        <span class="tag tag-edi" style="background:rgba(176,110,255,0.08);color:var(--accent4);">◉ End</span>
+      </div>
+      <div class="flow-row">
+        <div class="flow-steps">
+          <div class="flow-step action"><div class="step-box action"><span class="step-icon">●</span> User creates new RMA — enters original order ID</div></div>
+          <div class="flow-step system"><div class="step-box system"><span class="step-icon">⬡</span> System validates order_id exists in ERP (TrulinX)</div></div>
+          <div class="flow-step decision"><div class="step-box decision"><span class="step-icon">◆</span> Order found in ERP?</div></div>
+          <div class="flow-step system" style="margin-left:24px;"><div class="step-box system"><span class="step-icon">⬡</span> No → Inline error: "Order not found"</div></div>
+          <div class="flow-step action"><div class="step-box action"><span class="step-icon">●</span> Yes → System loads return_policy_code for that vendor</div><span class="flow-note">Ext DB · policy lookup</span></div>
+          <div class="flow-step decision"><div class="step-box decision"><span class="step-icon">◆</span> Return policy permits return?</div></div>
+          <div class="flow-step system" style="margin-left:24px;"><div class="step-box system"><span class="step-icon">⬡</span> No → Show policy restriction message · block submit</div></div>
+          <div class="flow-step action"><div class="step-box action"><span class="step-icon">●</span> Yes → User completes RMA form</div></div>
+          <div class="flow-step system"><div class="step-box system"><span class="step-icon">⬡</span> System checks prepaid_freight_min for order total</div></div>
+          <div class="flow-step decision"><div class="step-box decision"><span class="step-icon">◆</span> Order meets prepaid freight threshold?</div></div>
+          <div class="flow-step action" style="margin-left:24px;"><div class="step-box action"><span class="step-icon">●</span> Yes → Apply prepaid freight label to RMA</div></div>
+          <div class="flow-step action" style="margin-left:24px;"><div class="step-box action"><span class="step-icon">●</span> No → Collect freight charge</div></div>
+          <div class="flow-step end"><div class="step-box end"><span class="step-icon">◉</span> RMA submitted → status set to PENDING · routed to warehouse</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════
+  S4 DATA OWNERSHIP MATRIX
+══════════════════════════════════════════════════ -->
+<section class="section" id="s3">
+  <div class="sec-header">
+    <div class="sec-num">04</div>
+    <div>
+      <div class="sec-title">Data Ownership Matrix</div>
+      <div class="sec-sub">ERP vs Extension DB vs Vendor API/EDI · Source · Sync · Fallback</div>
+    </div>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden;">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>Field</th>
+          <th>ERP (TrulinX)</th>
+          <th>Extension DB</th>
+          <th>Vendor API/EDI</th>
+          <th>Owner</th>
+          <th>Sync Rule</th>
+          <th>Fallback</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="mono">Item Master</td>
+          <td class="mx-dot"><span class="mx-y">●</span></td>
+          <td class="mx-dot"><span class="mx-n">○</span></td>
+          <td class="mx-dot"><span class="mx-n">○</span></td>
+          <td>ERP Admin</td>
+          <td class="dim">Read-only via SQL view</td>
+          <td class="dim">N/A — ERP is truth</td>
+        </tr>
+        <tr>
+          <td class="mono">Customer</td>
+          <td class="mx-dot"><span class="mx-y">●</span></td>
+          <td class="mx-dot"><span class="mx-n">○</span></td>
+          <td class="mx-dot"><span class="mx-n">○</span></td>
+          <td>ERP Admin</td>
+          <td class="dim">Read-only via SQL view</td>
+          <td class="dim">N/A — ERP is truth</td>
+        </tr>
+        <tr>
+          <td class="mono">Branch / Location</td>
+          <td class="mx-dot"><span class="mx-y">●</span></td>
+          <td class="mx-dot"><span class="mx-n">○</span></td>
+          <td class="mx-dot"><span class="mx-n">○</span></td>
+          <td>ERP Admin</td>
+          <td class="dim">Read-only; synced nightly</td>
+          <td class="dim">Cached copy, flagged stale</td>
+        </tr>
+        <tr>
+          <td class="mono">Prepaid Freight Allowance</td>
+          <td class="mx-dot"><span class="mx-n">○</span></td>
+          <td class="mx-dot"><span class="mx-y">●</span></td>
+          <td class="mx-dot"><span class="mx-n">○</span></td>
+          <td>Ops / Admin</td>
+          <td class="dim">Manual entry + import</td>
+          <td class="dim">Block order if missing</td>
+        </tr>
+        <tr>
+          <td class="mono">Return Policy</td>
+          <td class="mx-dot"><span class="mx-n">○</span></td>
+          <td class="mx-dot"><span class="mx-y">●</span></td>
+          <td class="mx-dot"><span class="mx-n">○</span></td>
+          <td>Buyer</td>
+          <td class="dim">Manual update per vendor</td>
+          <td class="dim">Deny RMA, show warning</td>
+        </tr>
+        <tr>
+          <td class="mono">Quality Level</td>
+          <td class="mx-dot"><span class="mx-n">○</span></td>
+          <td class="mx-dot"><span class="mx-y">●</span></td>
+          <td class="mx-dot"><span class="mx-n">○</span></td>
+          <td>Buyer</td>
+          <td class="dim">Manual; item-level</td>
+          <td class="dim">Default to STD</td>
+        </tr>
+        <tr>
+          <td class="mono">Vendor Stock Qty</td>
+          <td class="mx-dot"><span class="mx-n">○</span></td>
+          <td class="mx-dot"><span class="mx-n">○</span></td>
+          <td class="mx-dot"><span class="mx-y">●</span></td>
+          <td>Vendor</td>
+          <td class="dim">Polled every 30–60 min; timestamped</td>
+          <td class="dim">Show last known + stale badge</td>
+        </tr>
+        <tr>
+          <td class="mono">Vendor ETA</td>
+          <td class="mx-dot"><span class="mx-n">○</span></td>
+          <td class="mx-dot"><span class="mx-n">○</span></td>
+          <td class="mx-dot"><span class="mx-y">●</span></td>
+          <td>Vendor</td>
+          <td class="dim">Same as stock; best-effort</td>
+          <td class="dim">"ETA unavailable" label</td>
+        </tr>
+        <tr>
+          <td class="mono">Price Program</td>
+          <td class="mx-dot"><span class="mx-y">●</span></td>
+          <td class="mx-dot"><span class="mx-n">○</span></td>
+          <td class="mx-dot"><span class="mx-n">○</span></td>
+          <td>ERP Admin</td>
+          <td class="dim">Read-only reference</td>
+          <td class="dim">Default to base pricing</td>
+        </tr>
+        <tr>
+          <td class="mono">RMA State</td>
+          <td class="mx-dot"><span class="mx-n">○</span></td>
+          <td class="mx-dot"><span class="mx-y">●</span></td>
+          <td class="mx-dot"><span class="mx-n">○</span></td>
+          <td>Warehouse</td>
+          <td class="dim">State machine; transitions logged</td>
+          <td class="dim">Lock to last valid state</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div style="margin-top:14px;display:flex;gap:16px;flex-wrap:wrap;font-family:var(--mono);font-size:10px;color:var(--text-dim);">
+    <span><span style="color:var(--accent2)">●</span> = Owned here</span>
+    <span><span style="color:var(--border2)">○</span> = Not owned here</span>
+    <span style="color:var(--text-dim)">All fields require: source · owner · refresh pattern · fallback</span>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════
+  S5 DATA DICTIONARY
+══════════════════════════════════════════════════ -->
+<section class="section" id="s4">
+  <div class="sec-header">
+    <div class="sec-num">05</div>
+    <div>
+      <div class="sec-title">Data Dictionary + Key Mapping</div>
+      <div class="sec-sub">Entities · Unique keys · Join notes · Ownership rules</div>
+    </div>
+  </div>
+
+  <div class="entity-grid">
+
+    <div class="entity-block">
+      <div class="entity-header">Item <span class="tag tag-erp">ERP</span></div>
+      <table class="tbl" style="font-size:11px;">
+        <thead><tr><th>Key</th><th>Type</th><th>Source</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">item_id</td><td>PK</td><td><span class="tag tag-erp">ERP</span></td><td class="dim">Joins to ext_db.item_meta</td></tr>
+          <tr><td class="mono">quality_level</td><td>FK</td><td><span class="tag tag-ext">Ext DB</span></td><td class="dim">item_id foreign key</td></tr>
+          <tr><td class="mono">vendor_stock_id</td><td>FK</td><td><span class="tag tag-api">API/EDI</span></td><td class="dim">vendor_id + item_id composite</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="entity-block">
+      <div class="entity-header">Customer <span class="tag tag-erp">ERP</span></div>
+      <table class="tbl" style="font-size:11px;">
+        <thead><tr><th>Key</th><th>Type</th><th>Source</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">customer_id</td><td>PK</td><td><span class="tag tag-erp">ERP</span></td><td class="dim">Read-only from TrulinX</td></tr>
+          <tr><td class="mono">price_program_id</td><td>FK</td><td><span class="tag tag-erp">ERP</span></td><td class="dim">Joins pricing table</td></tr>
+          <tr><td class="mono">branch_id</td><td>FK</td><td><span class="tag tag-erp">ERP</span></td><td class="dim">Servicing location</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="entity-block">
+      <div class="entity-header">Vendor <span class="tag tag-erp">ERP</span> + <span class="tag tag-ext">Ext DB</span></div>
+      <table class="tbl" style="font-size:11px;">
+        <thead><tr><th>Key</th><th>Type</th><th>Source</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">vendor_id</td><td>PK</td><td><span class="tag tag-erp">ERP</span></td><td class="dim">Shared across layers</td></tr>
+          <tr><td class="mono">integration_method</td><td>Attr</td><td><span class="tag tag-ext">Ext DB</span></td><td class="dim">REST or X12-846</td></tr>
+          <tr><td class="mono">return_policy_code</td><td>Attr</td><td><span class="tag tag-ext">Ext DB</span></td><td class="dim">Vendor-level policy</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="entity-block">
+      <div class="entity-header">Location / Branch <span class="tag tag-erp">ERP</span></div>
+      <table class="tbl" style="font-size:11px;">
+        <thead><tr><th>Key</th><th>Type</th><th>Source</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">branch_id</td><td>PK</td><td><span class="tag tag-erp">ERP</span></td><td class="dim">Nightly sync to ext DB</td></tr>
+          <tr><td class="mono">branch_name</td><td>Attr</td><td><span class="tag tag-erp">ERP</span></td><td class="dim">Display use only</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="entity-block">
+      <div class="entity-header">Price Program <span class="tag tag-erp">ERP</span></div>
+      <table class="tbl" style="font-size:11px;">
+        <thead><tr><th>Key</th><th>Type</th><th>Source</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">price_program_id</td><td>PK</td><td><span class="tag tag-erp">ERP</span></td><td class="dim">Read-only reference</td></tr>
+          <tr><td class="mono">prepaid_freight_min</td><td>Attr</td><td><span class="tag tag-ext">Ext DB</span></td><td class="dim">Not in TrulinX — ext DB</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="entity-block">
+      <div class="entity-header">RMA <span class="tag tag-ext">Ext DB</span></div>
+      <table class="tbl" style="font-size:11px;">
+        <thead><tr><th>Key</th><th>Type</th><th>Source</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">rma_id</td><td>PK</td><td><span class="tag tag-ext">Ext DB</span></td><td class="dim">Auto UUID</td></tr>
+          <tr><td class="mono">original_order_id</td><td>FK</td><td><span class="tag tag-erp">ERP</span></td><td class="dim">Validate against ERP orders</td></tr>
+          <tr><td class="mono">rma_status</td><td>State</td><td><span class="tag tag-ext">Ext DB</span></td><td class="dim">State machine — transitions logged</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="entity-block" style="grid-column:span 2;">
+      <div class="entity-header">Vendor Stock Snapshot <span class="tag tag-api">API/EDI</span> cached in <span class="tag tag-ext">Ext DB</span></div>
+      <table class="tbl" style="font-size:11px;">
+        <thead><tr><th>Key</th><th>Type</th><th>Source</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">snapshot_id</td><td>PK</td><td><span class="tag tag-ext">Ext DB</span></td><td class="dim">Auto-generated on cache write</td></tr>
+          <tr><td class="mono">vendor_id + item_id</td><td>Composite</td><td><span class="tag tag-ext">Ext DB</span></td><td class="dim">Lookup key for stock queries</td></tr>
+          <tr><td class="mono">on_hand_qty</td><td>Int</td><td><span class="tag tag-api">API/EDI</span></td><td class="dim">Normalized from REST payload or X12 846 QTY segment</td></tr>
+          <tr><td class="mono">atp_qty</td><td>Int</td><td><span class="tag tag-api">API/EDI</span></td><td class="dim">Available-to-promise from vendor</td></tr>
+          <tr><td class="mono">last_synced_at</td><td>Timestamp</td><td><span class="tag tag-ext">Ext DB</span></td><td class="dim">Stamped on each successful poll</td></tr>
+          <tr><td class="mono">eta_date</td><td>Date</td><td><span class="tag tag-api">API/EDI</span></td><td class="dim">Best-effort; may be null</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════
+  S6 INTEGRATION BACKLOG
+══════════════════════════════════════════════════ -->
+<section class="section" id="s5">
+  <div class="sec-header">
+    <div class="sec-num">06</div>
+    <div>
+      <div class="sec-title">Integration Backlog</div>
+      <div class="sec-sub">Prioritized · Source type · Risk · Notes</div>
+    </div>
+  </div>
+  <div class="backlog-grid">
+
+    <div class="bl-card">
+      <div class="bl-card-header">
+        <div class="bl-card-title">Vendor Stock — REST API</div>
+        <span class="tag tag-hi">P1 · HIGH</span>
+      </div>
+      <div class="bl-card-body">Poll vendor REST endpoint for on_hand_qty, atp_qty, and eta_date. Normalize into vendor_stock_snapshot table. Timestamp every write. Apply stale threshold (60 min).</div>
+      <div class="bl-card-meta">
+        <span class="tag tag-api">REST</span>
+        <span class="tag tag-ext">Ext DB cache</span>
+        <span class="tag" style="background:rgba(255,77,77,0.08);color:var(--red);border:1px solid rgba(255,77,77,0.2);">Risk: vendor uptime</span>
+      </div>
+    </div>
+
+    <div class="bl-card">
+      <div class="bl-card-header">
+        <div class="bl-card-title">Vendor Stock — X12 846 EDI</div>
+        <span class="tag tag-hi">P1 · HIGH</span>
+      </div>
+      <div class="bl-card-body">Parse X12 846 Inventory Inquiry/Advice. Map BEG/LIN/QTY segments to same internal schema as REST path. Handle batched transmissions. Normalize warehouse granularity.</div>
+      <div class="bl-card-meta">
+        <span class="tag tag-edi">X12 846</span>
+        <span class="tag tag-ext">Ext DB cache</span>
+        <span class="tag" style="background:rgba(255,77,77,0.08);color:var(--red);border:1px solid rgba(255,77,77,0.2);">Risk: EDI partner variance</span>
+      </div>
+    </div>
+
+    <div class="bl-card">
+      <div class="bl-card-header">
+        <div class="bl-card-title">Freight Rules Import</div>
+        <span class="tag tag-med">P2 · MED</span>
+      </div>
+      <div class="bl-card-body">Import prepaid freight thresholds from Excel or structured file. Write to ext DB with source flag (MANUAL or IMPORTED). Validate against known customers and price programs.</div>
+      <div class="bl-card-meta">
+        <span class="tag tag-ext">Ext DB</span>
+        <span class="tag" style="background:rgba(255,140,66,0.08);color:var(--accent3);border:1px solid rgba(255,140,66,0.2);">Risk: mapping accuracy</span>
+      </div>
+    </div>
+
+    <div class="bl-card">
+      <div class="bl-card-header">
+        <div class="bl-card-title">Returns Policy Sync</div>
+        <span class="tag tag-med">P2 · MED</span>
+      </div>
+      <div class="bl-card-body">Vendor return policies maintained in ext DB by buyers. Future state: structured vendor import. Ensure RMA workflow blocks on missing policy. Audit trail on all changes.</div>
+      <div class="bl-card-meta">
+        <span class="tag tag-ext">Ext DB</span>
+        <span class="tag" style="background:rgba(255,140,66,0.08);color:var(--accent3);border:1px solid rgba(255,140,66,0.2);">Risk: policy drift</span>
+      </div>
+    </div>
+
+    <div class="bl-card" style="grid-column:span 2;">
+      <div class="bl-card-header">
+        <div class="bl-card-title">Future: Analytics / BI Exports</div>
+        <span class="tag tag-lo">P3 · LOW</span>
+      </div>
+      <div class="bl-card-body">Expose vendor stock history, RMA trends, and freight exception data to SQL/BI layer. Define materialized views or export tables. Out of scope for discovery sprint — flagged for Phase 2 planning.</div>
+      <div class="bl-card-meta">
+        <span class="tag tag-ext">Ext DB + ERP views</span>
+        <span class="tag" style="background:rgba(0,200,150,0.08);color:var(--accent2);border:1px solid rgba(0,200,150,0.2);">Risk: low — Phase 2 only</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════
+  S7 REVIEWER WORKFLOW
+══════════════════════════════════════════════════ -->
+<section class="section" id="s6">
+  <div class="sec-header">
+    <div class="sec-num">07</div>
+    <div>
+      <div class="sec-title">Reviewer Workflow</div>
+      <div class="sec-sub">SQL/BI reviewer · 2–3 hrs/week · Async-first · No sprint blockers</div>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-bottom:24px;">
+    <div class="card">
+      <div class="card-title">Reviewer Budget</div>
+      <div class="kv" style="margin-top:8px;">
+        <div class="kv-item"><div class="kv-label">Available</div><div class="kv-val accent">2–3 hrs/wk</div></div>
+        <div class="kv-item"><div class="kv-label">Live reviews</div><div class="kv-val" style="font-size:13px;">2 total</div></div>
+        <div class="kv-item"><div class="kv-label">Async packets</div><div class="kv-val" style="font-size:13px;">Weekly</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Design Principle</div>
+      <div style="font-size:12px;line-height:1.7;color:var(--text);">
+        Front-load ambiguity. Every question that could block progress is surfaced in a single weekly async packet — not as an ad hoc Slack thread. Reviewer time is spent on decisions, not on re-reading context.
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="padding:0 20px;">
+    <div class="rv-steps">
+      <div class="rv-step">
+        <div class="rv-num">1</div>
+        <div class="rv-content">
+          <div class="rv-title">Async Review Packet <span class="rv-badge rv-async">ASYNC</span></div>
+          <div class="rv-body">Sent every Tuesday. Contains: highlighted decisions that need confirmation, field mapping questions with proposed answers, any entities where source ownership is ambiguous. No raw doc dumps — only pre-digested questions the reviewer can answer in 30 min.</div>
+        </div>
+      </div>
+      <div class="rv-step">
+        <div class="rv-num">2</div>
+        <div class="rv-content">
+          <div class="rv-title">Highlighted Open Questions <span class="rv-badge rv-async">ASYNC</span></div>
+          <div class="rv-body">Each question is formatted as: [field / entity] → [proposed answer] → [confidence: high / medium / needs reviewer]. Reviewer marks accepted or comments. No back-and-forth on settled items.</div>
+        </div>
+      </div>
+      <div class="rv-step">
+        <div class="rv-num">3</div>
+        <div class="rv-content">
+          <div class="rv-title">Weekly Live Review — High-Risk Items <span class="rv-badge rv-live">LIVE · 45 MIN</span></div>
+          <div class="rv-body">One 45-min session per week. Agenda pre-sent 24 hrs ahead. Only high-risk mapping items — vendor key normalization, ERP join logic, edge cases in freight or return rules. No status updates in live time.</div>
+        </div>
+      </div>
+      <div class="rv-step">
+        <div class="rv-num">4</div>
+        <div class="rv-content">
+          <div class="rv-title">Signoff Queue <span class="rv-badge rv-live">LIVE · 20 MIN</span></div>
+          <div class="rv-body">End of sprint — one final review session for signoff. Each spec page or entity marked: ✓ Approved, ✕ Needs change, ⚑ Flagged for Phase 2. Reviewer walks away having validated the entire spec in a single session.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════
+  S8 HANDOFF PACKAGE
+══════════════════════════════════════════════════ -->
+<section class="section" id="s7">
+  <div class="sec-header">
+    <div class="sec-num">08</div>
+    <div>
+      <div class="sec-title">Handoff Package</div>
+      <div class="sec-sub">Everything the dev team needs · No back-and-forth required</div>
+    </div>
+  </div>
+
+  <div class="ho-list">
+    <div class="ho-item">
+      <div class="ho-icon">📊</div>
+      <div>
+        <div class="ho-title">Google Sheets Spec Workbook</div>
+        <div class="ho-desc">One tab per module. Field-level source mapping, validation rules, actions, filters, KPIs, permissions, and error states. Shared ID system links to wireflows.</div>
+      </div>
+    </div>
+    <div class="ho-item">
+      <div class="ho-icon">🔀</div>
+      <div>
+        <div class="ho-title">Wireflows — PDF Export</div>
+        <div class="ho-desc">3 core business paths. User actions, decisions, system responses. Each decision point cross-references the spec workbook tab and field IDs.</div>
+      </div>
+    </div>
+    <div class="ho-item">
+      <div class="ho-icon">🗂️</div>
+      <div>
+        <div class="ho-title">Data Dictionary</div>
+        <div class="ho-desc">All entities, unique keys, join notes, ownership rules. ERP vs Ext DB vs API/EDI clearly labeled per field. Suitable for developer DB schema reference.</div>
+      </div>
+    </div>
+    <div class="ho-item">
+      <div class="ho-icon">🏛️</div>
+      <div>
+        <div class="ho-title">Architecture Assumptions Summary</div>
+        <div class="ho-desc">One-page doc: ERP boundary decisions, extension DB rationale, integration method selections per vendor, deferred scope flags, and known risks.</div>
+      </div>
+    </div>
+    <div class="ho-item">
+      <div class="ho-icon">🎥</div>
+      <div>
+        <div class="ho-title">Recorded Walkthrough</div>
+        <div class="ho-desc">30–45 min screen recording walking through every artifact. Narrated decisions, cross-references, and known ambiguities. Dev team can re-watch async.</div>
+      </div>
+    </div>
+    <div class="ho-item">
+      <div class="ho-icon">📝</div>
+      <div>
+        <div class="ho-title">Dev Handoff Notes</div>
+        <div class="ho-desc">Per-module notes flagging: build sequence recommendations, high-risk integration items, fields requiring validation logic, and Phase 2 scope items not in this sprint.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arch-banner" style="margin-top:24px;">
+    <div class="arch-layer arch-erp">
+      <div class="arch-label" style="color:var(--accent)">Layer 1</div>
+      <div class="arch-title" style="color:var(--accent)">ERP — System of Record</div>
+      <div class="arch-desc">TrulinX owns stable data. Fields read via SQL views. Never duplicated unless explicitly synced with documented rule.</div>
+    </div>
+    <div class="arch-layer arch-ext">
+      <div class="arch-label" style="color:var(--accent2)">Layer 2</div>
+      <div class="arch-title" style="color:var(--accent2)">Extension DB — Operational</div>
+      <div class="arch-desc">Missing operational attributes. Workflow state. Policy data. Freight rules. Vendor integration config.</div>
+    </div>
+    <div class="arch-layer arch-int">
+      <div class="arch-label" style="color:var(--accent3)">Layer 3</div>
+      <div class="arch-title" style="color:var(--accent3)">API/EDI — Integrated & Normalized</div>
+      <div class="arch-desc">External vendor data. Cached and timestamped in ext DB. Normalized into application model. Never written to ERP.</div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+function show(idx, el) {
+  document.querySelectorAll('.section').forEach((s,i) => s.classList.toggle('active', i===idx));
+  document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+  el.classList.add('active');
+  event.preventDefault();
+}
+
+function wbTab(id, el) {
+  document.querySelectorAll('.wb-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.wb-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('wb-'+id).classList.add('active');
+  el.classList.add('active');
+}
+
+function wfTab(id, el) {
+  document.querySelectorAll('.wf-flow').forEach(f => f.classList.remove('active'));
+  document.querySelectorAll('.wf-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('wf-'+id).classList.add('active');
+  el.classList.add('active');
+}
+</script>
+</body>
+</html>
